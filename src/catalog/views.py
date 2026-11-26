@@ -10,5 +10,6 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
 
 class ProductViewSet(viewsets.ModelViewSet):
+    pagination_class = None
     queryset = Product.objects.select_related("category").all()
     serializer_class = ProductSerializer
