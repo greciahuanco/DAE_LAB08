@@ -10,6 +10,7 @@ function Header({ favoriteCount }) {
         <nav className="site-header__navigation" aria-label="Navegación principal">
           <a href="#inicio">Inicio</a>
           <a href="#cartelera">Cartelera</a>
+          <a href="#catalog">Tienda</a>
           <a href="#promociones">Promociones</a>
           <a href="#exams">Exámenes</a>
           <a href="#contacto">Contacto</a>

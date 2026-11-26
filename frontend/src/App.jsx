@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ExamsPage from './components/ExamsPage/ExamsPage.jsx'
+import CatalogPage from './components/CatalogPage/CatalogPage.jsx'
 import Footer from './components/Footer/Footer.jsx'
 import Header from './components/Header/Header.jsx'
 import Hero from './components/Hero/Hero.jsx'
@@ -83,7 +84,9 @@ function App() {
   return (
     <>
       <Header favoriteCount={favoriteCount} />
-      {route === '#exams' || route === '#exams/new' ? (
+      {route.startsWith('#catalog') ? (
+        <CatalogPage route={route.replace('#catalog', 'catalog')} />
+      ) : route === '#exams' || route === '#exams/new' ? (
         <ExamsPage creating={route === '#exams/new'} />
       ) : (
         <main id="cartelera">
