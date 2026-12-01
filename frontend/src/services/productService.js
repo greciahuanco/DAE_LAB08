@@ -1,12 +1,12 @@
 import api, { authConfig } from '../api/client.js'
 
 export async function listProducts(token) {
-  const { data } = await api.get('catalog/products/', authConfig(token))
+  const { data } = await api.get('catalog/products/', token ? authConfig(token) : undefined)
   return data.results || data
 }
 
 export async function getProduct(token, id) {
-  const { data } = await api.get(`catalog/products/${id}/`, authConfig(token))
+  const { data } = await api.get(`catalog/products/${id}/`, token ? authConfig(token) : undefined)
   return data
 }
 

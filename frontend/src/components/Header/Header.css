@@ -53,6 +53,25 @@
   color: #f6a6b4;
 }
 
+.site-header__login,
+.site-header__account {
+  color: #ffffff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.site-header__account {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.site-header .site-header__logout {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  color: #ffffff;
+}
+
 @media (max-width: 640px) {
   .site-header__content {
     align-items: flex-start;
