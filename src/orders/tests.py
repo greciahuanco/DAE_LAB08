@@ -31,6 +31,10 @@ class OrderSecurityTests(APITestCase):
         self.assertEqual(self.client.get("/api/orders/").status_code, 401)
         self.assertEqual(self.client.post("/api/orders/", {"items": []}, format="json").status_code, 401)
 
+    def test_authenticated_user_can_list_orders(self):
+        self.authorize(self.owner)
+        self.assertEqual(self.client.get("/api/orders/").status_code, 200)
+
     def test_legacy_permanent_token_is_not_accepted_for_orders(self):
         token, _ = Token.objects.get_or_create(user=self.owner)
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
