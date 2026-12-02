@@ -2,6 +2,7 @@ from django.db import transaction
 from django.db.models import Count
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import filters, viewsets
+from rest_framework.authentication import TokenAuthentication
 
 from .models import Choice, Exam, Question
 from .serializers import (
@@ -13,6 +14,7 @@ from .serializers import (
 
 
 class ExamViewSet(viewsets.ModelViewSet):
+    authentication_classes = [TokenAuthentication]
     serializer_class = ExamSerializer
     queryset = Exam.objects.annotate(question_count=Count("questions")).order_by("id")
     filter_backends = [filters.OrderingFilter]
@@ -27,6 +29,7 @@ class ExamViewSet(viewsets.ModelViewSet):
     )
 )
 class QuestionViewSet(viewsets.ModelViewSet):
+    authentication_classes = [TokenAuthentication]
     serializer_class = QuestionSerializer
     filter_backends = [filters.SearchFilter]
     search_fields = ["text"]
@@ -40,6 +43,7 @@ class QuestionViewSet(viewsets.ModelViewSet):
 
 
 class ChoiceViewSet(viewsets.ModelViewSet):
+    authentication_classes = [TokenAuthentication]
     serializer_class = ChoiceResourceSerializer
     queryset = Choice.objects.select_related("question").order_by("id")
 

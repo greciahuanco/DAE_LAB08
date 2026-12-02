@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import transaction
 from django.db.models import F
 from rest_framework import serializers
@@ -28,7 +30,7 @@ class OrderSerializer(serializers.ModelSerializer):
         fields = ["id", "user", "created_at", "status", "items", "total"]
         read_only_fields = fields
 
-    def get_total(self, order):
+    def get_total(self, order) -> Decimal:
         return sum((item.line_total for item in order.items.all()), start=0)
 
 

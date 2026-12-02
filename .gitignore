@@ -13,5 +13,7 @@ evidencias/
 *.ppt
 .env
 .env.*
+!.env.example
+!frontend/.env.example
 agent_audit.jsonl
 schema.yml

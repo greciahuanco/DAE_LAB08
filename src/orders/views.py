@@ -1,4 +1,5 @@
 from rest_framework import status, viewsets
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -7,8 +8,10 @@ from .serializers import OrderCreateSerializer, OrderSerializer
 
 
 class OrderViewSet(viewsets.ModelViewSet):
+    authentication_classes = [JWTAuthentication]
     http_method_names = ["get", "post", "head", "options"]
     permission_classes = [IsAuthenticated]
+    queryset = Order.objects.all()
 
     def get_queryset(self):
         return (
