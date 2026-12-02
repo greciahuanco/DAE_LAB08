@@ -5,7 +5,7 @@ import { createProduct, getProduct, updateProduct } from '../../services/product
 
 const emptyProduct = { name: '', description: '', price: '', stock: '0', category_id: '' }
 
-export default function ProductForm({ token, productId, categories, onSaved, onCancel }) {
+export default function ProductForm({ productId, categories, onSaved, onCancel }) {
   const [values, setValues] = useState(emptyProduct)
   const [image, setImage] = useState(null)
   const [error, setError] = useState('')
@@ -14,11 +14,11 @@ export default function ProductForm({ token, productId, categories, onSaved, onC
 
   useEffect(() => {
     if (!productId) return
-    getProduct(token, productId)
+    getProduct(productId)
       .then((product) => setValues({ name: product.name, description: product.description, price: product.price, stock: String(product.stock), category_id: String(product.category.id) }))
       .catch((reason) => setError(apiError(reason)))
       .finally(() => setLoading(false))
-  }, [token, productId])
+  }, [productId])
 
   function change(event) {
     setValues({ ...values, [event.target.name]: event.target.value })
@@ -32,8 +32,8 @@ export default function ProductForm({ token, productId, categories, onSaved, onC
     Object.entries(values).forEach(([key, value]) => body.append(key, value))
     if (image) body.append('image', image)
     try {
-      if (productId) await updateProduct(token, productId, body)
-      else await createProduct(token, body)
+      if (productId) await updateProduct(productId, body)
+      else await createProduct(body)
       onSaved()
     } catch (reason) {
       setError(apiError(reason))

@@ -12,14 +12,14 @@ import ProductDetailPage from './components/ProductDetailPage/ProductDetailPage.
 import PremieresSection from './components/PremieresSection/PremieresSection.jsx'
 import { movies } from './data/movies.js'
 import { useDebounce } from './hooks/useDebounce.js'
-import { apiError } from './api/client.js'
+import { apiError, restoreSession, setSession, clearSession } from './api/client.js'
 import { createOrder } from './services/orderService.js'
+import { logout } from './services/authService.js'
 import './styles/favorite-notice.css'
 
 const searchDelay = 400
 const favoritesStorageKey = 'cine-aurora-favorites'
 const cartStorageKey = 'cine-aurora-cart'
-const authStorageKey = 'cine-aurora-auth'
 const authReturnKey = 'dae-auth-return-to'
 
 function readStorage(key, fallback) {
@@ -43,17 +43,12 @@ function loadCart() {
     : []
 }
 
-function loadAuth() {
-  const auth = readStorage(authStorageKey, null)
-  return auth?.token && auth?.user ? auth : null
-}
-
 function App() {
   const [route, setRoute] = useState(() => window.location.hash)
   const [favoriteMovies, setFavoriteMovies] = useState(loadFavoriteMovies)
   const [favoriteNotice, setFavoriteNotice] = useState(null)
   const [searchText, setSearchText] = useState('')
-  const [auth, setAuth] = useState(loadAuth)
+  const [user, setUser] = useState(restoreSession)
   const [cart, setCart] = useState(loadCart)
   const [cartNotice, setCartNotice] = useState('')
   const [checkoutError, setCheckoutError] = useState('')
@@ -91,11 +86,24 @@ function App() {
 
   useEffect(() => {
     const needsIdentity = route === '#orders' || route.startsWith('#catalog/new') || route.startsWith('#catalog/edit/')
-    if (needsIdentity && !auth?.token) {
+    if (needsIdentity && !user) {
       window.sessionStorage.setItem(authReturnKey, route)
       window.location.hash = 'login'
     }
-  }, [route, auth])
+  }, [route, user])
+
+  useEffect(() => {
+    function handleExpiredSession() {
+      if (route === '#orders' || route === '#cart' || route.startsWith('#catalog/')) {
+        window.sessionStorage.setItem(authReturnKey, route)
+      }
+      setUser(null)
+      setLastOrder(null)
+      window.location.hash = 'login'
+    }
+    window.addEventListener('dae-session-expired', handleExpiredSession)
+    return () => window.removeEventListener('dae-session-expired', handleExpiredSession)
+  }, [route])
 
   function handleSearchChange(event) {
     setSearchText(event.target.value)
@@ -155,7 +163,7 @@ function App() {
   }
 
   async function placeOrder() {
-    if (!auth?.token) {
+    if (!user) {
       window.sessionStorage.setItem(authReturnKey, '#cart')
       window.location.hash = 'login'
       return
@@ -163,7 +171,7 @@ function App() {
     setCheckoutSubmitting(true)
     setCheckoutError('')
     try {
-      const order = await createOrder(auth.token, cart.map((item) => ({ product_id: item.id, quantity: item.quantity })))
+      const order = await createOrder(cart.map((item) => ({ product_id: item.id, quantity: item.quantity })))
       setLastOrder(order)
       setCart([])
       setCartNotice('')
@@ -176,16 +184,16 @@ function App() {
   }
 
   function handleLogin(session) {
-    window.localStorage.setItem(authStorageKey, JSON.stringify(session))
-    setAuth(session)
+    setSession(session)
+    setUser(session.user)
     const destination = window.sessionStorage.getItem(authReturnKey) || '#catalog'
     window.sessionStorage.removeItem(authReturnKey)
     window.location.hash = destination.replace(/^#/, '')
   }
 
   function handleLogout() {
-    window.localStorage.removeItem(authStorageKey)
-    setAuth(null)
+    void logout().catch(() => clearSession())
+    setUser(null)
     setLastOrder(null)
     window.location.hash = 'inicio'
   }
@@ -195,15 +203,15 @@ function App() {
 
   return (
     <>
-      <Header favoriteCount={favoriteCount} cartCount={cartCount} user={auth?.user} onLogout={handleLogout} />
+      <Header favoriteCount={favoriteCount} cartCount={cartCount} user={user} onLogout={handleLogout} />
       {route.startsWith('#catalog') ? (
-        <CatalogPage route={catalogRoute} token={auth?.token || ''} onAddToCart={addToCart} />
+        <CatalogPage route={catalogRoute} isStaff={Boolean(user?.is_staff)} onAddToCart={addToCart} />
       ) : route === '#login' ? (
         <LoginPage onLogin={handleLogin} />
       ) : route === '#cart' ? (
         <CartPage
           items={cart}
-          user={auth?.user}
+          user={user}
           error={checkoutError}
           submitting={checkoutSubmitting}
           notice={cartNotice}
@@ -211,10 +219,10 @@ function App() {
           onRemove={removeFromCart}
           onCheckout={placeOrder}
         />
-      ) : route === '#orders' && auth?.token ? (
-        <OrdersPage token={auth.token} lastOrder={lastOrder} />
+      ) : route === '#orders' && user ? (
+        <OrdersPage lastOrder={lastOrder} />
       ) : productMatch ? (
-        <ProductDetailPage productId={productMatch[1]} token={auth?.token || ''} onAddToCart={addToCart} />
+        <ProductDetailPage productId={productMatch[1]} onAddToCart={addToCart} />
       ) : route === '#exams' || route === '#exams/new' ? (
         <ExamsPage creating={route === '#exams/new'} />
       ) : (

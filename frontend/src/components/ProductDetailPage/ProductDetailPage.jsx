@@ -4,7 +4,7 @@ import { apiError } from '../../api/client.js'
 import { getProduct } from '../../services/productService.js'
 import './ProductDetailPage.css'
 
-export default function ProductDetailPage({ productId, token, onAddToCart }) {
+export default function ProductDetailPage({ productId, onAddToCart }) {
   const [product, setProduct] = useState(null)
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
@@ -12,7 +12,7 @@ export default function ProductDetailPage({ productId, token, onAddToCart }) {
 
   useEffect(() => {
     let active = true
-    getProduct(token, productId)
+    getProduct(productId)
       .then((data) => {
         if (active) setProduct(data)
       })
@@ -23,7 +23,7 @@ export default function ProductDetailPage({ productId, token, onAddToCart }) {
         if (active) setStatus('success')
       })
     return () => { active = false }
-  }, [productId, token])
+  }, [productId])
 
   if (status === 'loading') return <main className="container product-detail"><p role="status">Cargando producto…</p></main>
   if (error || !product) return <main className="container product-detail"><p className="status-message status-message--error" role="alert">{error || 'No se encontró el producto.'}</p><a href="#catalog">Volver al catálogo</a></main>

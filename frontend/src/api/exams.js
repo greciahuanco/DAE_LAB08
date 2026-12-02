@@ -1,9 +1,4 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api/',
-  timeout: 8000,
-})
+import api from './client.js'
 
 function authenticated(token) {
   return { headers: { Authorization: `Token ${token}` } }

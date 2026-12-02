@@ -1,11 +1,11 @@
-import api, { authConfig } from '../api/client.js'
+import api from '../api/client.js'
 
-export async function createOrder(token, items) {
-  const { data } = await api.post('orders/', { items }, authConfig(token))
+export async function createOrder(items) {
+  const { data } = await api.post('orders/', { items })
   return data
 }
 
-export async function listMyOrders(token) {
-  const { data } = await api.get('orders/', authConfig(token))
+export async function listMyOrders() {
+  const { data } = await api.get('orders/')
   return data.results || data
 }

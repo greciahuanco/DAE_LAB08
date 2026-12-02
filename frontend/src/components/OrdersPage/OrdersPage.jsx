@@ -12,7 +12,7 @@ const statusLabels = {
   delivered: 'Entregado',
 }
 
-export default function OrdersPage({ token, lastOrder }) {
+export default function OrdersPage({ lastOrder }) {
   const [orders, setOrders] = useState([])
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
@@ -20,7 +20,7 @@ export default function OrdersPage({ token, lastOrder }) {
 
   useEffect(() => {
     let active = true
-    listMyOrders(token)
+    listMyOrders()
       .then((data) => {
         if (active) {
           setOrders(data)
@@ -34,7 +34,7 @@ export default function OrdersPage({ token, lastOrder }) {
         }
       })
     return () => { active = false }
-  }, [token, retry, lastOrder])
+  }, [retry, lastOrder])
 
   return (
     <main className="container orders-page">
